@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>منيو المطعم التفاعلي | Luxury Dining Menu</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Font Cairo -->
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        gold: {
+                            light: '#F4D068',
+                            DEFAULT: '#D4AF37',
+                            dark: '#AA820A',
+                        },
+                        amber: {
+                            warm: '#FF9900',
+                        },
+                        dark: {
+                            bg: '#0A0A0A',
+                            card: '#141414',
+                            surface: '#1E1E1E',
+                            border: '#2A2A2A'
+                        }
+                    },
+                    fontFamily: {
+                        cairo: ['Cairo', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Cairo', sans-serif;
+            background-color: #0A0A0A;
+            color: #E5E5E5;
+        }
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0A0A0A;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #2A2A2A;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #D4AF37;
+        }
+        /* Gold Gradient Text */
+        .gold-gradient-text {
+            background: linear-gradient(135deg, #FFF099 0%, #D4AF37 50%, #AA820A 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .gold-border-glow {
+            box-shadow: 0 0 15px rgba(212, 175, 55, 0.15);
+        }
+        .gold-border-glow:hover {
+            box-shadow: 0 0 20px rgba(212, 175, 55, 0.3);
+        }
+        /* Hide scrollbar for category tabs horizontal scroll */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between selection:bg-gold selection:text-black">
+
+    <!-- Navbar Header -->
+    <header class="sticky top-0 z-40 bg-dark-card/90 backdrop-blur-md border-b border-dark-border transition-all duration-300">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
+            <div class="flex items-center justify-between gap-4">
+                
+                <!-- Logo & Brand Name -->
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-full bg-gradient-to-tr from-gold-dark via-gold to-amber-warm flex items-center justify-center shadow-lg shadow-gold/20">
+                        <i class="fa-solid font-bold fa-utensils text-black text-lg"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-xl font-bold tracking-wide gold-gradient-text">المنيو الفاخر</h1>
+                        <p class="text-xs text-gray-400">تجربة طعام فريدة من نوعها</p>
+                    </div>
+                </div>
+
+                <!-- Folder Upload & Cart Button -->
+                <div class="flex items-center gap-3">
+                    <!-- Directory Upload Button -->
+                    <label class="cursor-pointer bg-dark-surface hover:bg-dark-border text-gold border border-gold/40 hover:border-gold px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center gap-2">
+                        <i class="fa-solid fa-folder-open text-amber-warm text-base"></i>
+                        <span class="hidden md:inline">اختر مجلد المنيو</span>
+                        <input type="file" id="folderInput" webkitdirectory directory multiple class="hidden">
+                    </label>
+
+                    <!-- Cart Drawer Trigger Button -->
+                    <button id="openCartBtn" onclick="toggleCartDrawer(true)" class="relative bg-gradient-to-r from-gold-dark to-gold text-black px-4 py-2 rounded-xl font-bold text-sm shadow-md shadow-gold/10 hover:shadow-gold/30 hover:scale-105 transition flex items-center gap-2">
+                        <i class="fa-solid fa-cart-shopping text-base"></i>
+                        <span class="hidden sm:inline">السلة</span>
+                        <span id="cartBadge" class="bg-black text-gold text-xs w-5 h-5 rounded-full flex items-center justify-center font-extrabold border border-gold">0</span>
+                    </button>
+                </div>
+
+            </div>
+
+            <!-- Live Search Bar -->
+            <div class="mt-3 relative">
+                <i class="fa-solid fa-magnifying-glass absolute right-4 top-1/2 -translate-y-1/2 text-gray-400"></i>
+                <input type="text" id="searchInput" placeholder="ابحث عن وجبة، قسم أو رقم الصنف..." 
+                    class="w-full bg-dark-bg border border-dark-border text-white text-sm rounded-xl pr-11 pl-4 py-2.5 focus:outline-none focus:border-gold/60 focus:ring-1 focus:ring-gold/40 transition placeholder-gray-500">
+                <button id="clearSearchBtn" onclick="clearSearch()" class="hidden absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 hover:text-white">
+                    <i class="fa-solid fa-circle-xmark"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Categories Nav Tabs -->
+        <div class="border-t border-dark-border/60 bg-dark-bg/60">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div id="categoryTabs" class="flex items-center gap-2 py-2 overflow-x-auto no-scrollbar scroll-smooth">
+                    <!-- Dynamic Categories will be injected here -->
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Grid -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex-grow w-full">
+        <!-- Directory Mode Status Banner -->
+        <div id="statusBanner" class="mb-6 p-4 rounded-2xl bg-dark-card border border-dark-border flex flex-col sm:flex-row items-center justify-between gap-3 text-sm">
+            <div class="flex items-center gap-3">
+                <div class="w-3 h-3 rounded-full bg-amber-warm animate-pulse"></div>
+                <span id="statusText" class="text-gray-300">يتم عرض المنيو من المسارات المفتراضية (Fallback). يمكنك رفع مجلد صور المنيو الخاص بك من أعلى.</span>
+            </div>
+            <button onclick="document.getElementById('folderInput').click()" class="text-xs text-gold underline hover:text-gold-light font-semibold whitespace-nowrap">
+                تغيير المجلد
+            </button>
+        </div>
+
+        <!-- Empty State Message -->
+        <div id="emptyState" class="hidden text-center py-16">
+            <i class="fa-solid fa-utensils text-5xl text-gray-600 mb-4"></i>
+            <h3 class="text-xl font-bold text-gray-400">لا توجد وجبات تطابق بحثك</h3>
+            <p class="text-gray-500 text-sm mt-1">جرّب البحث باسم آخر أو تغيير القسم المختارات.</p>
+        </div>
+
+        <!-- Food Items Grid Container -->
+        <div id="menuGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+            <!-- Dynamic Food Cards Will Be Rendered Here -->
+        </div>
+    </main>
+
+    <!-- Lightbox Modal (Image Zoom) -->
+    <div id="lightboxModal" class="fixed inset-0 z-50 hidden bg-black/95 backdrop-blur-lg flex items-center justify-center p-4 transition-opacity duration-300">
+        <button onclick="closeLightbox()" class="absolute top-5 right-5 text-gray-400 hover:text-gold text-3xl transition z-10">
+            <i class="fa-solid fa-xmark"></i>
+        </button>
+        <div class="relative max-w-4xl max-h-[90vh] flex flex-col items-center">
+            <img id="lightboxImage" src="" alt="الوجبة المكبرة" class="max-h-[75vh] w-auto max-w-full rounded-2xl object-contain border border-dark-border shadow-2xl">
+            <div class="mt-4 text-center">
+                <h3 id="lightboxTitle" class="text-xl font-bold gold-gradient-text"></h3>
+                <p id="lightboxPrice" class="text-amber-warm font-semibold mt-1"></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide-over Cart Drawer -->
+    <div id="cartDrawerOverlay" onclick="toggleCartDrawer(false)" class="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 hidden transition-opacity"></div>
+    
+    <aside id="cartDrawer" class="fixed top-0 bottom-0 left-0 w-full sm:w-96 bg-dark-card border-r border-dark-border z-50 transform -translate-x-full transition-transform duration-300 ease-in-out flex flex-col">
+        <!-- Cart Header -->
+        <div class="p-5 border-b border-dark-border flex items-center justify-between">
+            <div class="flex items-center gap-2">
+                <i class="fa-solid fa-bag-shopping text-gold text-xl"></i>
+                <h2 class="text-lg font-bold text-white">سلة الطلبات</h2>
+            </div>
+            <button onclick="toggleCartDrawer(false)" class="text-gray-400 hover:text-white text-xl">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+
+        <!-- Cart Body (Items List) -->
+        <div id="cartItemsContainer" class="flex-grow overflow-y-auto p-4 space-y-4">
+            <!-- Cart items will be rendered dynamically -->
+        </div>
+
+        <!-- Cart Footer -->
+        <div class="p-5 border-t border-dark-border bg-dark-surface space-y-4">
+            <div class="flex items-center justify-between text-gray-400 text-sm">
+                <span>المجموع الفرعي</span>
+                <span id="cartSubtotal" class="font-bold text-white">0.00 ج.م</span>
+            </div>
+            <div class="flex items-center justify-between text-gray-400 text-sm">
+                <span>ضريبة / خدمة (14%)</span>
+                <span id="cartTax" class="font-bold text-white">0.00 ج.م</span>
+            </div>
+            <div class="border-t border-dark-border pt-3 flex items-center justify-between font-bold text-lg text-white">
+                <span>الإجمالي الكلي</span>
+                <span id="cartTotal" class="gold-gradient-text text-xl">0.00 ج.م</span>
+            </div>
+            <button onclick="checkoutAlert()" class="w-full bg-gradient-to-r from-gold-dark via-gold to-amber-warm hover:brightness-110 text-black font-extrabold py-3 rounded-xl transition shadow-lg shadow-gold/20 flex items-center justify-center gap-2">
+                <i class="fa-solid fa-check-circle"></i>
+                <span>إرسال الطلب للمطبخ</span>
+            </button>
+        </div>
+    </aside>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 bg-dark-surface border border-gold/40 text-white px-4 py-3 rounded-xl shadow-2xl flex items-center gap-3 transform translate-y-20 opacity-0 transition-all duration-300">
+        <i class="fa-solid fa-circle-check text-gold text-lg"></i>
+        <span id="toastMessage" class="text-sm font-semibold">تمت إضافة الصنف بنجاح</span>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-dark-card border-t border-dark-border py-6 mt-12 text-center text-xs text-gray-500">
+        <p>© 2026 جميع الحقوق محفوظة - المنيو الفاخر للتطبيقات السريعة</p>
+    </footer>
+
+    <!-- JavaScript Application Logic -->
+    <script>
+        // Default Fallback Menu Data
+        const fallbackItems = [
+            { id: 'F1_1', title: 'وجبة مشويات مشكلة #1', price: 240, category: 'F1', categoryName: 'المقبلات والأطباق الرئيسية (F1)', image: 'F1/1.jpg' },
+            { id: 'F1_6', title: 'طبق مقبلات ساخنة #6', price: 110, category: 'F1', categoryName: 'المقبلات والأطباق الرئيسية (F1)', image: 'F1/6.jpg' },
+            { id: 'F2_2', title: 'برجر دبل شيدر #2', price: 165, category: 'F2', categoryName: 'الوجبات السريعة والساندوتشات (F2)', image: 'F2/2.jpg' },
+            { id: 'F2_3', title: 'بيتزا سوبر بريمو #3', price: 195, category: 'F2', categoryName: 'الوجبات السريعة والساندوتشات (F2)', image: 'F2/3.jpg' },
+            { id: 'F3_4', title: 'طبق حلى كيك الشوكولاتة #4', price: 85, category: 'F3', categoryName: 'المشروبات والحليات (F3)', image: 'F3/4.jpg' },
+            { id: 'F3_5', title: 'عصير كوكتيل استوائي #5', price: 60, category: 'F3', categoryName: 'المشروبات والحليات (F3)', image: 'F3/5.jpg' }
+        ];
+
+        // Readable Names Mapping for Subfolders
+        const categoryDisplayNames = {
+            'F1': 'المقبلات والأطباق الرئيسية (F1)',
+            'F2': 'الوجبات السريعة (F2)',
+            'F3': 'الحلويات والمشروبات (F3)'
+        };
+
+        // State Management
+        let currentProducts = [...fallbackItems];
+        let activeCategory = 'ALL';
+        let searchQuery = '';
+        let cart = [];
+
+        // App Initialization
+        document.addEventListener('DOMContentLoaded', () => {
+            renderTabs();
+            renderGrid();
+            setupFolderListener();
+            setupSearchListener();
+        });
+
+        // 1. Directory Access & Subfolder Parser Logic
+        function setupFolderListener() {
+            const folderInput = document.getElementById('folderInput');
+            folderInput.addEventListener('change', async (event) => {
+                const files = event.target.files;
+                if (!files || files.length === 0) return;
+
+                const loadedItems = [];
+                const allowedExtensions = ['jpg', 'jpeg', 'png', 'webp', 'gif', 'svg'];
+
+                for (let file of files) {
+                    const pathParts = file.webkitRelativePath.split('/');
+                    // Looking for files inside subfolders e.g., Root/F1/1.jpg or direct subfolder F1/1.jpg
+                    if (pathParts.length >= 2) {
+                        const fileName = pathParts[pathParts.length - 1];
+                        const folderName = pathParts[pathParts.length - 2].toUpperCase();
+                        const extension = fileName.split('.').pop().toLowerCase();
+
+                        if (allowedExtensions.includes(extension)) {
+                            // Object URL creation for fast local preview
+                            const imageUrl = URL.createObjectURL(file);
+                            const cleanName = fileName.replace(/\.[^/.]+$/, "");
+                            
+                            // Estimate Price based on number/code for display variability
+                            const numSeed = parseInt(cleanName.replace(/\D/g, '')) || Math.floor(Math.random() * 50) + 10;
+                            const generatedPrice = numSeed * 15 + 45;
+
+                            const categoryTitle = categoryDisplayNames[folderName] || `قسم ${folderName}`;
+
+                            loadedItems.push({
+                                id: `${folderName}_${cleanName}`,
+                                title: `وجبة ${folderName} #${cleanName}`,
+                                price: generatedPrice,
+                                category: folderName,
+                                categoryName: categoryTitle,
+                                image: imageUrl
+                            });
+                        }
+                    }
+                }
+
+                if (loadedItems.length > 0) {
+                    currentProducts = loadedItems;
+                    activeCategory = 'ALL';
+                    
+                    // Update Status Banner Text
+                    const statusText = document.getElementById('statusText');
+                    statusText.textContent = `تم تحميل ${loadedItems.length} صورة بنجاح من المجلد المحدد مقسمة تلقائياً.`;
+                    
+                    renderTabs();
+                    renderGrid();
+                    showToast('تم تحميل المنيو الخاص بك بنجاح!');
+                } else {
+                    showToast('لم يتم العثور على صور صالحة داخل المجلدات الفرعية (F1, F2...)');
+                }
+            });
+        }
+
+        // 2. Render Category Navigation Tabs
+        function renderTabs() {
+            const tabsContainer = document.getElementById('categoryTabs');
+            
+            // Extract Unique Categories
+            const categories = ['ALL', ...new Set(currentProducts.map(item => item.category))];
+
+            tabsContainer.innerHTML = categories.map(cat => {
+                const isAll = cat === 'ALL';
+                const label = isAll ? 'جميع الأقسام' : (categoryDisplayNames[cat] || `قسم ${cat}`);
+                const isActive = activeCategory === cat;
+
+                return `
+                    <button onclick="setCategory('${cat}')" 
+                        class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition-all duration-200 border ${
+                            isActive 
+                            ? 'bg-gradient-to-r from-gold-dark to-gold text-black border-gold shadow-md shadow-gold/10 scale-105' 
+                            : 'bg-dark-card text-gray-400 border-dark-border hover:border-gold/40 hover:text-white'
+                        }">
+                        ${label}
+                    </button>
+                `;
+            }).join('');
+        }
+
+        // Filter Action
+        function setCategory(cat) {
+            activeCategory = cat;
+            renderTabs();
+            renderGrid();
+        }
+
+        // 3. Render Food Cards Grid
+        function renderGrid() {
+            const grid = document.getElementById('menuGrid');
+            const emptyState = document.getElementById('emptyState');
+
+            // Filter Products by Category and Live Search
+            const filtered = currentProducts.filter(item => {
+                const matchesCat = activeCategory === 'ALL' || item.category === activeCategory;
+                const matchesSearch = item.title.toLowerCase().includes(searchQuery.toLowerCase()) || 
+                                      item.category.toLowerCase().includes(searchQuery.toLowerCase());
+                return matchesCat && matchesSearch;
+            });
+
+            if (filtered.length === 0) {
+                grid.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+
+            grid.innerHTML = filtered.map(item => `
+                <div class="bg-dark-card rounded-2xl overflow-hidden border border-dark-border hover:border-gold/50 transition-all duration-300 flex flex-col group gold-border-glow">
+                    <!-- Card Image Box -->
+                    <div class="relative h-48 sm:h-52 overflow-hidden bg-dark-surface cursor-pointer" onclick="openLightbox('${item.image}', '${item.title}', '${item.price}')">
+                        <img src="${item.image}" alt="${item.title}" 
+                            onerror="this.src='https://placehold.co/400x300/1E1E1E/D4AF37?text=${encodeURIComponent(item.title)}'"
+                            class="w-full h-full object-cover group-hover:scale-110 transition duration-500">
+                        <div class="absolute inset-0 bg-black/30 opacity-0 group-hover:opacity-100 transition duration-300 flex items-center justify-center">
+                            <span class="bg-black/70 text-gold px-3 py-1.5 rounded-full text-xs font-semibold backdrop-blur-sm border border-gold/40">
+                                <i class="fa-solid fa-expand ml-1"></i> تكبير
+                            </span>
+                        </div>
+                        <span class="absolute top-3 right-3 bg-black/80 backdrop-blur-md text-gold text-xs font-bold px-2.5 py-1 rounded-lg border border-gold/30">
+                            ${item.category}
+                        </span>
+                    </div>
+
+                    <!-- Card Body Info -->
+                    <div class="p-4 flex flex-col flex-grow justify-between">
+                        <div>
+                            <h3 class="font-bold text-base text-white group-hover:text-gold transition line-clamp-1">${item.title}</h3>
+                            <p class="text-xs text-gray-400 mt-1">${item.categoryName || 'صنف ممتاز'}</p>
+                        </div>
+
+                        <div class="mt-4 pt-3 border-t border-dark-border/60 flex items-center justify-between">
+                            <div class="flex flex-col">
+                                <span class="text-[10px] text-gray-400">السعر</span>
+                                <span class="text-lg font-extrabold text-amber-warm">${item.price} <span class="text-xs text-gray-300">ج.م</span></span>
+                            </div>
+
+                            <button onclick="addToCart('${item.id}')" 
+                                class="bg-dark-surface hover:bg-gold hover:text-black border border-gold/40 text-gold px-3 py-2 rounded-xl text-xs font-bold transition-all duration-200 flex items-center gap-1.5 shadow-sm active:scale-95">
+                                <i class="fa-solid fa-plus text-xs"></i>
+                                <span>إضافة للسلّة</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // 4. Live Search Handler
+        function setupSearchListener() {
+            const searchInput = document.getElementById('searchInput');
+            const clearSearchBtn = document.getElementById('clearSearchBtn');
+
+            searchInput.addEventListener('input', (e) => {
+                searchQuery = e.target.value.trim();
+                if (searchQuery.length > 0) {
+                    clearSearchBtn.classList.remove('hidden');
+                } else {
+                    clearSearchBtn.classList.add('hidden');
+                }
+                renderGrid();
+            });
+        }
+
+        function clearSearch() {
+            const searchInput = document.getElementById('searchInput');
+            searchInput.value = '';
+            searchQuery = '';
+            document.getElementById('clearSearchBtn').classList.add('hidden');
+            renderGrid();
+        }
+
+        // 5. Shopping Cart Functions
+        function addToCart(productId) {
+            const product = currentProducts.find(p => p.id === productId);
+            if (!product) return;
+
+            const existingItem = cart.find(item => item.id === productId);
+            if (existingItem) {
+                existingItem.quantity += 1;
+            } else {
+                cart.push({ ...product, quantity: 1 });
+            }
+
+            updateCartUI();
+            showToast(`تمت إضافة "${product.title}" إلى السلة`);
+        }
+
+        function updateQuantity(productId, delta) {
+            const item = cart.find(i => i.id === productId);
+            if (item) {
+                item.quantity += delta;
+                if (item.quantity <= 0) {
+                    cart = cart.filter(i => i.id !== productId);
+                }
+            }
+            updateCartUI();
+        }
+
+        function removeFromCart(productId) {
+            cart = cart.filter(i => i.id !== productId);
+            updateCartUI();
+        }
+
+        function updateCartUI() {
+            // Update Cart Badge Counter
+            const totalCount = cart.reduce((sum, item) => sum + item.quantity, 0);
+            document.getElementById('cartBadge').textContent = totalCount;
+
+            // Render Cart Drawer Items
+            const container = document.getElementById('cartItemsContainer');
+            
+            if (cart.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-12 text-gray-500">
+                        <i class="fa-solid fa-basket-shopping text-4xl mb-3"></i>
+                        <p class="text-sm">السلة فارغة حالياً</p>
+                    </div>
+                `;
+            } else {
+                container.innerHTML = cart.map(item => `
+                    <div class="bg-dark-surface border border-dark-border rounded-xl p-3 flex items-center gap-3">
+                        <img src="${item.image}" alt="${item.title}" class="w-14 h-14 rounded-lg object-cover bg-dark-bg">
+                        <div class="flex-grow">
+                            <h4 class="text-xs font-bold text-white line-clamp-1">${item.title}</h4>
+                            <span class="text-xs font-semibold text-amber-warm mt-0.5 block">${item.price * item.quantity} ج.م</span>
+                        </div>
+                        <div class="flex items-center gap-2 bg-dark-bg px-2 py-1 rounded-lg border border-dark-border">
+                            <button onclick="updateQuantity('${item.id}', -1)" class="text-gray-400 hover:text-white text-xs px-1">-</button>
+                            <span class="text-xs font-bold text-gold w-4 text-center">${item.quantity}</span>
+                            <button onclick="updateQuantity('${item.id}', 1)" class="text-gray-400 hover:text-white text-xs px-1">+</button>
+                        </div>
+                        <button onclick="removeFromCart('${item.id}')" class="text-gray-500 hover:text-red-400 text-xs">
+                            <i class="fa-solid fa-trash-can"></i>
+                        </button>
+                    </div>
+                `).join('');
+            }
+
+            // Calculations
+            const subtotal = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+            const tax = subtotal * 0.14;
+            const total = subtotal + tax;
+
+            document.getElementById('cartSubtotal').textContent = `${subtotal.toFixed(2)} ج.م`;
+            document.getElementById('cartTax').textContent = `${tax.toFixed(2)} ج.م`;
+            document.getElementById('cartTotal').textContent = `${total.toFixed(2)} ج.م`;
+        }
+
+        function toggleCartDrawer(open) {
+            const drawer = document.getElementById('cartDrawer');
+            const overlay = document.getElementById('cartDrawerOverlay');
+
+            if (open) {
+                overlay.classList.remove('hidden');
+                drawer.classList.remove('-translate-x-full');
+            } else {
+                drawer.classList.add('-translate-x-full');
+                overlay.classList.add('hidden');
+            }
+        }
+
+        // 6. Lightbox Modal Functions
+        function openLightbox(imageSrc, title, price) {
+            document.getElementById('lightboxImage').src = imageSrc;
+            document.getElementById('lightboxTitle').textContent = title;
+            document.getElementById('lightboxPrice').textContent = `${price} ج.م`;
+            document.getElementById('lightboxModal').classList.remove('hidden');
+        }
+
+        function closeLightbox() {
+            document.getElementById('lightboxModal').classList.add('hidden');
+        }
+
+        // Close Lightbox on Click Outside
+        document.getElementById('lightboxModal').addEventListener('click', (e) => {
+            if (e.target.id === 'lightboxModal') {
+                closeLightbox();
+            }
+        });
+
+        // 7. Toast Notification Helper
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toastMessage').textContent = message;
+            
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            
+            setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 3000);
+        }
+
+        // Checkout Action Placeholder
+        function checkoutAlert() {
+            if (cart.length === 0) {
+                showToast('السلة فارغة! قم بإضافة وجبات أولاً.');
+                return;
+            }
+            showToast('تم استلام طلبك بنجاح! يتم إرساله للمطبخ الآن.');
+            cart = [];
+            updateCartUI();
+            toggleCartDrawer(false);
+        }
+    </script>
+</body>
+</html>
